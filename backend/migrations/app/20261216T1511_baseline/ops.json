@@ -1,0 +1,674 @@
+[
+  {
+    "id": "table.foods",
+    "label": "Create table foods",
+    "summary": "Creates table foods with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "foods"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"foods\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "foods"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"foods\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"foods\"",
+        "sql": "CREATE TABLE `foods` (\n  `carbs` double NOT NULL,\n  `fats` double NOT NULL,\n  `id` char(36) NOT NULL,\n  `image_url` varchar(2048) NOT NULL,\n  `name` varchar(255) NOT NULL,\n  `proteins` double NOT NULL,\n  `user_id` char(36) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"foods\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "foods"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"foods\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.meals",
+    "label": "Create table meals",
+    "summary": "Creates table meals with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"meals\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "meals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"meals\"",
+        "sql": "CREATE TABLE `meals` (\n  `eaten_on` date NOT NULL,\n  `food_id` char(36) NOT NULL,\n  `grams` double NOT NULL,\n  `id` char(36) NOT NULL,\n  `user_id` char(36) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"meals\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "meals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.nutrition_days",
+    "label": "Create table nutrition_days",
+    "summary": "Creates table nutrition_days with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "nutrition_days"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"nutrition_days\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "nutrition_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"nutrition_days\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"nutrition_days\"",
+        "sql": "CREATE TABLE `nutrition_days` (\n  `eaten_on` date NOT NULL,\n  `good_rate` double NOT NULL,\n  `id` char(36) NOT NULL,\n  `objective_carbs` double NOT NULL,\n  `objective_fats` double NOT NULL,\n  `objective_proteins` double NOT NULL,\n  `user_id` char(36) NOT NULL,\n  `very_good_rate` double NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `user_day` UNIQUE (`user_id`, `eaten_on`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"nutrition_days\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "nutrition_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"nutrition_days\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.sessions",
+    "label": "Create table sessions",
+    "summary": "Creates table sessions with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"sessions\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "sessions"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"sessions\"",
+        "sql": "CREATE TABLE `sessions` (\n  `token` char(64) NOT NULL,\n  `user_id` char(36) NOT NULL,\n  PRIMARY KEY (`token`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"sessions\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "sessions"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table users",
+    "summary": "Creates table users with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "users"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE `users` (\n  `good_rate` double NOT NULL DEFAULT 0,\n  `id` char(36) NOT NULL,\n  `mail` varchar(255) NOT NULL,\n  `objective_carbs` double NOT NULL DEFAULT 0,\n  `objective_fats` double NOT NULL DEFAULT 0,\n  `objective_proteins` double NOT NULL DEFAULT 0,\n  `password_hash` char(64) NOT NULL,\n  `password_salt` char(32) NOT NULL,\n  `very_good_rate` double NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `users_mail_key` UNIQUE (`mail`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.foods.user_id",
+    "label": "Create index user_id on foods",
+    "summary": "Creates index user_id on foods",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "user_id",
+        "table": "foods"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "foods",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_id\" on \"foods\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_id\"",
+        "sql": "CREATE INDEX `user_id` ON `foods` (`user_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "foods",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_id\" on \"foods\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.meals.food_id",
+    "label": "Create index food_id on meals",
+    "summary": "Creates index food_id on meals",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "food_id",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"food_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"food_id\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"food_id\"",
+        "sql": "CREATE INDEX `food_id` ON `meals` (`food_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"food_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"food_id\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.meals.user_id",
+    "label": "Create index user_id on meals",
+    "summary": "Creates index user_id on meals",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "user_id",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_id\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_id\"",
+        "sql": "CREATE INDEX `user_id` ON `meals` (`user_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_id\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.sessions.user_id",
+    "label": "Create index user_id on sessions",
+    "summary": "Creates index user_id on sessions",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "user_id",
+        "table": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "sessions",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_id\" on \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_id\"",
+        "sql": "CREATE INDEX `user_id` ON `sessions` (`user_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "sessions",
+          "user_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_id\" on \"sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.foods.foods_user_id_fkey",
+    "label": "Add foreign key foods_user_id_fkey on foods",
+    "summary": "Adds foreign key foods_user_id_fkey on foods referencing users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "foods_user_id_fkey",
+        "table": "foods"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"foods_user_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "foods",
+          "foods_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"foods_user_id_fkey\" on \"foods\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"foods_user_id_fkey\"",
+        "sql": "ALTER TABLE `foods` ADD CONSTRAINT `foods_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"foods_user_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "foods",
+          "foods_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"foods_user_id_fkey\" on \"foods\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.meals.meals_food_id_fkey",
+    "label": "Add foreign key meals_food_id_fkey on meals",
+    "summary": "Adds foreign key meals_food_id_fkey on meals referencing foods",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "meals_food_id_fkey",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"meals_food_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "meals_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"meals_food_id_fkey\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"meals_food_id_fkey\"",
+        "sql": "ALTER TABLE `meals` ADD CONSTRAINT `meals_food_id_fkey` FOREIGN KEY (`food_id`) REFERENCES `foods` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"meals_food_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "meals_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"meals_food_id_fkey\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.meals.meals_user_id_fkey",
+    "label": "Add foreign key meals_user_id_fkey on meals",
+    "summary": "Adds foreign key meals_user_id_fkey on meals referencing users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "meals_user_id_fkey",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"meals_user_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "meals_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"meals_user_id_fkey\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"meals_user_id_fkey\"",
+        "sql": "ALTER TABLE `meals` ADD CONSTRAINT `meals_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"meals_user_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "meals_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"meals_user_id_fkey\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.nutrition_days.nutrition_days_user_id_fkey",
+    "label": "Add foreign key nutrition_days_user_id_fkey on nutrition_days",
+    "summary": "Adds foreign key nutrition_days_user_id_fkey on nutrition_days referencing users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "nutrition_days_user_id_fkey",
+        "table": "nutrition_days"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"nutrition_days_user_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "nutrition_days",
+          "nutrition_days_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"nutrition_days_user_id_fkey\" on \"nutrition_days\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"nutrition_days_user_id_fkey\"",
+        "sql": "ALTER TABLE `nutrition_days` ADD CONSTRAINT `nutrition_days_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"nutrition_days_user_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "nutrition_days",
+          "nutrition_days_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"nutrition_days_user_id_fkey\" on \"nutrition_days\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.sessions.sessions_user_id_fkey",
+    "label": "Add foreign key sessions_user_id_fkey on sessions",
+    "summary": "Adds foreign key sessions_user_id_fkey on sessions referencing users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "sessions_user_id_fkey",
+        "table": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"sessions_user_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "sessions",
+          "sessions_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"sessions_user_id_fkey\" on \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"sessions_user_id_fkey\"",
+        "sql": "ALTER TABLE `sessions` ADD CONSTRAINT `sessions_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"sessions_user_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "sessions",
+          "sessions_user_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"sessions_user_id_fkey\" on \"sessions\""
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,87 @@
+// use prisma-8
+
+model User {
+  id                sql.Char(36)     @id
+  mail              sql.Varchar(255) @unique
+  passwordHash      sql.Char(64)     @map("password_hash")
+  passwordSalt      sql.Char(32)     @map("password_salt")
+  firstName         sql.Varchar(80)  @default("") @map("first_name")
+  lastName          sql.Varchar(80)  @default("") @map("last_name")
+  birthDate         Date             @default(date`2000-01-01`) @map("birth_date")
+  objectiveKcal     Float            @default(0) @map("objective_kcal")
+  objectiveCarbs    Float            @default(0) @map("objective_carbs")
+  objectiveProteins Float            @default(0) @map("objective_proteins")
+  objectiveFats     Float            @default(0) @map("objective_fats")
+  veryGoodRate      Float            @default(0) @map("very_good_rate")
+  goodRate          Float            @default(0) @map("good_rate")
+  sessions          Session[]
+  foods             Food[]
+  meals             Meal[]
+  nutritionDays     NutritionDay[]
+
+  @@map("users")
+}
+
+model Session {
+  token  sql.Char(64) @id
+  userId sql.Char(36) @map("user_id")
+  user   User         @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "user_id")
+  @@map("sessions")
+}
+
+model Food {
+  id       sql.Char(36)      @id
+  userId   sql.Char(36)      @map("user_id")
+  name     sql.Varchar(255)
+  imageUrl sql.Varchar(2048) @map("image_url")
+  carbs    Float
+  proteins Float
+  fats     Float
+  user     User              @relation(fields: [userId], references: [id])
+  items    MealItem[]
+
+  @@index([userId], map: "user_id")
+  @@map("foods")
+}
+
+model Meal {
+  id      sql.Char(36) @id
+  userId  sql.Char(36) @map("user_id")
+  eatenOn Date         @map("eaten_on")
+  user    User         @relation(fields: [userId], references: [id])
+  items   MealItem[]
+
+  @@index([userId], map: "user_id")
+  @@map("meals")
+}
+
+model MealItem {
+  id     sql.Char(36) @id
+  mealId sql.Char(36) @map("meal_id")
+  foodId sql.Char(36) @map("food_id")
+  grams  Float
+  meal   Meal         @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  food   Food         @relation(fields: [foodId], references: [id])
+
+  @@index([mealId], map: "meal_id")
+  @@index([foodId], map: "food_id")
+  @@map("meal_items")
+}
+
+model NutritionDay {
+  id                sql.Char(36) @id
+  userId            sql.Char(36) @map("user_id")
+  eatenOn           Date         @map("eaten_on")
+  objectiveKcal     Float        @default(0) @map("objective_kcal")
+  objectiveCarbs    Float        @map("objective_carbs")
+  objectiveProteins Float        @map("objective_proteins")
+  objectiveFats     Float        @map("objective_fats")
+  veryGoodRate      Float        @map("very_good_rate")
+  goodRate          Float        @map("good_rate")
+  user              User         @relation(fields: [userId], references: [id], index: "user_day")
+
+  @@unique([userId, eatenOn], map: "user_day")
+  @@map("nutrition_days")
+}

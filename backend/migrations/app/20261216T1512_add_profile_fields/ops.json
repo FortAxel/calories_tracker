@@ -1,0 +1,179 @@
+[
+  {
+    "id": "column.users.birth_date",
+    "label": "Add column birth_date on users",
+    "summary": "Adds column birth_date to users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "birth_date",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "ensure column \"birth_date\" is missing on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "users",
+          "birth_date"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"birth_date\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"birth_date\" to \"users\"",
+        "sql": "ALTER TABLE `users` ADD COLUMN `birth_date` date NOT NULL DEFAULT '2000-01-01'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"birth_date\" exists on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "users",
+          "birth_date"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"birth_date\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.users.first_name",
+    "label": "Add column first_name on users",
+    "summary": "Adds column first_name to users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "first_name",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "ensure column \"first_name\" is missing on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "users",
+          "first_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"first_name\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"first_name\" to \"users\"",
+        "sql": "ALTER TABLE `users` ADD COLUMN `first_name` varchar(80) NOT NULL DEFAULT ''"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"first_name\" exists on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "users",
+          "first_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"first_name\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.users.last_name",
+    "label": "Add column last_name on users",
+    "summary": "Adds column last_name to users",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "last_name",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "ensure column \"last_name\" is missing on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "users",
+          "last_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"last_name\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"last_name\" to \"users\"",
+        "sql": "ALTER TABLE `users` ADD COLUMN `last_name` varchar(80) NOT NULL DEFAULT ''"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"last_name\" exists on \"users\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "users",
+          "last_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"last_name\" on \"users\""
+        }
+      }
+    ]
+  }
+]

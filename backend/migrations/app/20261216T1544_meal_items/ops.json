@@ -1,0 +1,438 @@
+[
+  {
+    "id": "dropForeignKey.meals.meals_food_id_fkey",
+    "label": "Drop foreign key meals_food_id_fkey on meals",
+    "summary": "Drops foreign key meals_food_id_fkey on meals which is not in the contract",
+    "operationClass": "widening",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "meals_food_id_fkey",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"meals_food_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "meals_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"meals_food_id_fkey\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop foreign key \"meals_food_id_fkey\"",
+        "sql": "ALTER TABLE `meals` DROP FOREIGN KEY `meals_food_id_fkey`"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"meals_food_id_fkey\" is gone",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "meals_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"meals_food_id_fkey\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.meal_items",
+    "label": "Create table meal_items",
+    "summary": "Creates table meal_items with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "meal_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"meal_items\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "meal_items"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"meal_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"meal_items\"",
+        "sql": "CREATE TABLE `meal_items` (\n  `food_id` char(36) NOT NULL,\n  `grams` double NOT NULL,\n  `id` char(36) NOT NULL,\n  `meal_id` char(36) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"meal_items\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "meal_items"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"meal_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.meal_items.food_id",
+    "label": "Create index food_id on meal_items",
+    "summary": "Creates index food_id on meal_items",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "food_id",
+        "table": "meal_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"food_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "meal_items",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"food_id\" on \"meal_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"food_id\"",
+        "sql": "CREATE INDEX `food_id` ON `meal_items` (`food_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"food_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "meal_items",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"food_id\" on \"meal_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.meal_items.meal_id",
+    "label": "Create index meal_id on meal_items",
+    "summary": "Creates index meal_id on meal_items",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "meal_id",
+        "table": "meal_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"meal_id\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"meal_id\" on \"meal_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"meal_id\"",
+        "sql": "CREATE INDEX `meal_id` ON `meal_items` (`meal_id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"meal_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"meal_id\" on \"meal_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.meal_items.meal_items_food_id_fkey",
+    "label": "Add foreign key meal_items_food_id_fkey on meal_items",
+    "summary": "Adds foreign key meal_items_food_id_fkey on meal_items referencing foods",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "meal_items_food_id_fkey",
+        "table": "meal_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"meal_items_food_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_items_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"meal_items_food_id_fkey\" on \"meal_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"meal_items_food_id_fkey\"",
+        "sql": "ALTER TABLE `meal_items` ADD CONSTRAINT `meal_items_food_id_fkey` FOREIGN KEY (`food_id`) REFERENCES `foods` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"meal_items_food_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_items_food_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"meal_items_food_id_fkey\" on \"meal_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.meal_items.meal_items_meal_id_fkey",
+    "label": "Add foreign key meal_items_meal_id_fkey on meal_items",
+    "summary": "Adds foreign key meal_items_meal_id_fkey on meal_items referencing meals",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "meal_items_meal_id_fkey",
+        "table": "meal_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"meal_items_meal_id_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_items_meal_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"meal_items_meal_id_fkey\" on \"meal_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"meal_items_meal_id_fkey\"",
+        "sql": "ALTER TABLE `meal_items` ADD CONSTRAINT `meal_items_meal_id_fkey` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"meal_items_meal_id_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "meal_items",
+          "meal_items_meal_id_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"meal_items_meal_id_fkey\" on \"meal_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.meals.food_id",
+    "label": "Drop index food_id on meals",
+    "summary": "Drops index food_id on meals which is not in the contract",
+    "operationClass": "widening",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "food_id",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"food_id\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"food_id\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"food_id\"",
+        "sql": "DROP INDEX `food_id` ON `meals`"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"food_id\" is gone",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"food_id\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.meals.grams",
+    "label": "Drop column grams on meals",
+    "summary": "Drops column grams on meals which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "grams",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"grams\" exists on \"meals\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "grams"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"grams\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"grams\" from \"meals\"",
+        "sql": "ALTER TABLE `meals` DROP COLUMN `grams`"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"grams\" is gone from \"meals\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "grams"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"grams\" on \"meals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.meals.food_id",
+    "label": "Drop column food_id on meals",
+    "summary": "Drops column food_id on meals which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "column",
+        "name": "food_id",
+        "table": "meals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"food_id\" exists on \"meals\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) > 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"food_id\" on \"meals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"food_id\" from \"meals\"",
+        "sql": "ALTER TABLE `meals` DROP COLUMN `food_id`"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"food_id\" is gone from \"meals\"",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?) = 0 AS result",
+        "params": [
+          "meals",
+          "food_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"food_id\" on \"meals\""
+        }
+      }
+    ]
+  }
+]

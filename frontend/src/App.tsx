@@ -1,40 +1,41 @@
-import { useEffect, useState, type FormEvent } from "react";
-import "./index.css";
+/**
+ * Routes: /login, then inside the tab layout / (day), /history, /foods, /account.
+ * Signed-out visitors land on /login.
+ * @author Axel Fortunato
+ */
 
-type Account = { id: string; mail: string };
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import { Layout } from "./components/Layout.tsx";
+import { t } from "./i18n.ts";
+import { AccountPage } from "./pages/AccountPage.tsx";
+import { FoodsPage } from "./pages/FoodsPage.tsx";
+import { HistoryPage } from "./pages/HistoryPage.tsx";
+import { HomePage } from "./pages/HomePage.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
+import { logout, me } from "./services/auth.ts";
+import type { Account } from "shared/modules/auth/types/account";
+import type { Session } from "shared/modules/auth/types/session";
+import { clearToken, readToken, saveToken } from "./services/session.ts";
 
-const TOKEN_KEY = "carnet.token";
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (init?.body) headers.set("Content-Type", "application/json");
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  const res = await fetch(path, { ...init, headers });
-  if (res.status === 204) return undefined as T;
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) throw new Error(data.error ?? "Erreur");
-  return data as T;
-}
-
-export default function App() {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+const App = (): ReactElement => {
+  const [token, setToken] = useState<string | null>(() => readToken());
   const [user, setUser] = useState<Account | null>(null);
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [mail, setMail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    document.title = t("app.name");
+  }, []);
 
   useEffect(() => {
     if (!token) return;
     let cancel = false;
-    api<Account>("/api/me")
+    me()
       .then((account) => {
         if (!cancel) setUser(account);
       })
       .catch(() => {
-        localStorage.removeItem(TOKEN_KEY);
+        clearToken();
+
         if (!cancel) {
           setToken(null);
           setUser(null);
@@ -45,95 +46,42 @@ export default function App() {
     };
   }, [token]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError("");
-    try {
-      const path = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const result = await api<{ token: string; user: Account }>(path, {
-        method: "POST",
-        body: JSON.stringify({ mail, password }),
-      });
-      localStorage.setItem(TOKEN_KEY, result.token);
-      setToken(result.token);
-      setUser(result.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur");
-    } finally {
-      setPending(false);
-    }
-  }
+  const openSession = (session: Session): void => {
+    saveToken(session.token);
+    setToken(session.token);
+    setUser(session.user);
+  };
 
-  async function logout() {
+  const closeSession = async (): Promise<void> => {
     try {
-      await api<void>("/api/auth/session", { method: "DELETE" });
+      await logout();
     } catch {
-      /* le jeton local part quand même */
+      /* the local token is cleared anyway */
     }
-    localStorage.removeItem(TOKEN_KEY);
+
+    clearToken();
     setToken(null);
     setUser(null);
-  }
+  };
 
-  if (user) {
-    return (
-      <main className="auth">
-        <section className="card">
-          <p className="word">Carnet</p>
-          <h1>{user.mail}</h1>
-          <button type="button" onClick={() => void logout()}>
-            Sortir
-          </button>
-        </section>
-      </main>
-    );
-  }
+  const signedIn = (page: ReactNode): ReactNode => {
+    if (!token) return <Navigate to="/login" replace />;
+    if (!user) return <p className="t-body page">{t("app.loading")}</p>;
+    return page;
+  };
 
   return (
-    <main className="auth">
-      <form className="card" onSubmit={(event) => void submit(event)}>
-        <p className="word">Carnet</p>
-        <h1>{mode === "login" ? "Reprendre le compte" : "Ouvrir un compte"}</h1>
-        <label>
-          <span>Mail</span>
-          <input
-            type="email"
-            autoComplete="username"
-            value={mail}
-            onChange={(event) => setMail(event.target.value)}
-            required
-          />
-        </label>
-        <label>
-          <span>Mot de passe</span>
-          <input
-            type="password"
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" disabled={pending}>
-          {mode === "login" ? "Entrer" : "Créer le compte"}
-        </button>
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => {
-            setMode(mode === "login" ? "register" : "login");
-            setError("");
-          }}
-        >
-          {mode === "login" ? "Créer un compte" : "J'ai déjà un compte"}
-        </button>
-      </form>
-    </main>
+    <Routes>
+      <Route path="/login" element={token ? <Navigate to="/" replace /> : <LoginPage onSession={openSession} />} />
+      <Route element={signedIn(<Layout />)}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/foods" element={<FoodsPage />} />
+        <Route path="/account" element={user && <AccountPage user={user} onUser={setUser} onLogout={() => void closeSession()} />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
-}
+};
+
+export default App;
